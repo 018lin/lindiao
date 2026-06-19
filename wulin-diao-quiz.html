@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>吴林雕知错验证系统</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+    background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+  }
+
+  .container {
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(20px);
+    border-radius: 24px;
+    padding: 40px;
+    max-width: 700px;
+    width: 100%;
+    border: 1px solid rgba(255,255,255,0.1);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  }
+
+  .header {
+    text-align: center;
+    margin-bottom: 36px;
+  }
+
+  .header .emoji {
+    font-size: 64px;
+    animation: bounce 1.5s ease infinite;
+  }
+
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-16px); }
+  }
+
+  .header h1 {
+    color: #fff;
+    font-size: 28px;
+    margin-top: 12px;
+    background: linear-gradient(135deg, #f093fb, #f5576c);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .header .subtitle {
+    color: rgba(255,255,255,0.5);
+    font-size: 14px;
+    margin-top: 8px;
+  }
+
+  .target-name {
+    text-align: center;
+    margin-bottom: 24px;
+  }
+
+  .target-name input {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    color: #fff;
+    font-size: 18px;
+    padding: 12px 20px;
+    border-radius: 12px;
+    text-align: center;
+    width: 240px;
+    outline: none;
+    transition: all 0.3s;
+  }
+
+  .target-name input:focus {
+    border-color: #f5576c;
+    box-shadow: 0 0 20px rgba(245,87,108,0.3);
+  }
+
+  .progress {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 28px;
+    color: rgba(255,255,255,0.6);
+    font-size: 13px;
+  }
+
+  .progress-bar {
+    flex: 1;
+    height: 4px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-bar .fill {
+    height: 100%;
+    background: linear-gradient(90deg, #f093fb, #f5576c);
+    border-radius: 2px;
+    transition: width 0.4s ease;
+  }
+
+  .question-card {
+    background: rgba(255,255,255,0.06);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 20px;
+    border: 1px solid rgba(255,255,255,0.08);
+    transition: all 0.3s;
+  }
+
+  .question-card:hover {
+    border-color: rgba(255,255,255,0.2);
+    background: rgba(255,255,255,0.08);
+  }
+
+  .question-num {
+    display: inline-block;
+    background: linear-gradient(135deg, #f093fb, #f5576c);
+    color: #fff;
+    font-size: 12px;
+    font-weight: bold;
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-bottom: 12px;
+  }
+
+  .question-text {
+    color: #fff;
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 16px;
+    line-height: 1.5;
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    background: rgba(255,255,255,0.04);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: 2px solid transparent;
+    color: rgba(255,255,255,0.8);
+    font-size: 14px;
+  }
+
+  .option:hover {
+    background: rgba(255,255,255,0.1);
+  }
+
+  .option input { display: none; }
+
+  .option .radio-dot {
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.3);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s;
+  }
+
+  .option .radio-dot::after {
+    content: '';
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: #f5576c;
+    transform: scale(0);
+    transition: transform 0.3s;
+  }
+
+  .option.selected {
+    border-color: rgba(245,87,108,0.4);
+    background: rgba(245,87,108,0.1);
+  }
+
+  .option.selected .radio-dot {
+    border-color: #f5576c;
+  }
+
+  .option.selected .radio-dot::after {
+    transform: scale(1);
+  }
+
+  .btn {
+    display: block;
+    width: 100%;
+    padding: 16px;
+    border: none;
+    border-radius: 14px;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s;
+    font-family: inherit;
+  }
+
+  .btn-submit {
+    background: linear-gradient(135deg, #f093fb, #f5576c);
+    color: #fff;
+    margin-top: 12px;
+    box-shadow: 0 8px 30px rgba(245,87,108,0.3);
+  }
+
+  .btn-submit:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 40px rgba(245,87,108,0.5);
+  }
+
+  .btn-submit:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .result-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.8);
+    backdrop-filter: blur(10px);
+    z-index: 100;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+  }
+
+  .result-overlay.show { display: flex; }
+
+  .result-card {
+    background: linear-gradient(135deg, #1a1a2e, #16213e);
+    border-radius: 24px;
+    padding: 48px 36px;
+    text-align: center;
+    max-width: 500px;
+    width: 100%;
+    border: 1px solid rgba(255,255,255,0.15);
+    animation: slideUp 0.5s ease;
+  }
+
+  @keyframes slideUp {
+    from { transform: translateY(30px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
+  .result-emoji {
+    font-size: 80px;
+    animation: bounce 1s ease infinite;
+  }
+
+  .result-score {
+    font-size: 72px;
+    font-weight: 900;
+    background: linear-gradient(135deg, #f093fb, #f5576c);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin: 16px 0;
+  }
+
+  .result-label {
+    color: #fff;
+    font-size: 22px;
+    font-weight: bold;
+    margin-bottom: 8px;
+  }
+
+  .result-msg {
+    color: rgba(255,255,255,0.7);
+    font-size: 15px;
+    line-height: 1.8;
+    margin: 16px 0 28px;
+  }
+
+  .btn-retry {
+    background: rgba(255,255,255,0.1);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+
+  .btn-retry:hover {
+    background: rgba(255,255,255,0.2);
+  }
+
+  .share-hint {
+    color: rgba(255,255,255,0.4);
+    font-size: 12px;
+    margin-top: 16px;
+  }
+
+  .warning-toast {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #f5576c;
+    color: #fff;
+    padding: 12px 28px;
+    border-radius: 30px;
+    font-weight: bold;
+    z-index: 200;
+    animation: toastIn 0.4s ease, toastOut 0.4s ease 2s forwards;
+    pointer-events: none;
+  }
+
+  @keyframes toastIn {
+    from { transform: translateX(-50%) translateY(-80px); opacity: 0; }
+    to { transform: translateX(-50%) translateY(0); opacity: 1; }
+  }
+
+  @keyframes toastOut {
+    from { opacity: 1; }
+    to { opacity: 0; }
+  }
+
+  /* ===== 惩罚弹窗 ===== */
+  .punish-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 0, 0, 0.95);
+    z-index: 300;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+  }
+
+  .punish-overlay.show { display: flex; }
+
+  .punish-card {
+    text-align: center;
+    animation: punishBounce 0.3s ease infinite alternate;
+  }
+
+  @keyframes punishBounce {
+    from { transform: translate(0, 0) rotate(0deg); }
+    25% { transform: translate(-6px, 4px) rotate(-2deg); }
+    50% { transform: translate(6px, -2px) rotate(1deg); }
+    75% { transform: translate(-3px, -4px) rotate(-1deg); }
+    100% { transform: translate(4px, 2px) rotate(2deg); }
+  }
+
+  .punish-skull {
+    font-size: 100px;
+    animation: skullPulse 0.5s ease infinite alternate;
+  }
+
+  @keyframes skullPulse {
+    from { transform: scale(1); filter: brightness(1); }
+    to { transform: scale(1.15); filter: brightness(2) drop-shadow(0 0 30px red); }
+  }
+
+  .punish-title {
+    color: #ff0000;
+    font-size: 36px;
+    font-weight: 900;
+    text-shadow: 0 0 40px rgba(255,0,0,0.8), 0 0 80px rgba(255,0,0,0.5);
+    margin: 16px 0;
+    letter-spacing: 4px;
+    animation: textGlitch 0.15s ease infinite alternate;
+  }
+
+  @keyframes textGlitch {
+    0% { text-shadow: 4px 0 red, -4px 0 blue; }
+    100% { text-shadow: -4px 0 red, 4px 0 blue; }
+  }
+
+  .punish-subtitle {
+    color: #ff6666;
+    font-size: 20px;
+    font-weight: bold;
+    margin-bottom: 12px;
+  }
+
+  .countdown-box {
+    display: inline-block;
+    background: #000;
+    border: 3px solid #ff0000;
+    border-radius: 20px;
+    padding: 24px 48px;
+    margin: 20px 0;
+    box-shadow: 0 0 60px rgba(255,0,0,0.6), inset 0 0 30px rgba(255,0,0,0.2);
+  }
+
+  .countdown-number {
+    font-size: 120px;
+    font-weight: 900;
+    color: #ff0000;
+    font-family: "Courier New", monospace;
+    text-shadow: 0 0 30px #ff0000, 0 0 60px #ff0000, 0 0 90px #ff0000;
+    animation: countPulse 1s ease infinite;
+  }
+
+  @keyframes countPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+  }
+
+  .countdown-label {
+    color: #ff4444;
+    font-size: 18px;
+    margin-top: 4px;
+    font-weight: bold;
+  }
+
+  .punish-footer {
+    color: #ff3333;
+    font-size: 16px;
+    margin-top: 16px;
+    animation: blink 0.5s ease infinite alternate;
+  }
+
+  @keyframes blink {
+    from { opacity: 1; }
+    to { opacity: 0.2; }
+  }
+
+  /* 全屏抖动 */
+  body.shaking {
+    animation: screenShake 0.1s ease infinite;
+  }
+
+  @keyframes screenShake {
+    0% { transform: translate(0, 0); }
+    25% { transform: translate(-8px, 6px); }
+    50% { transform: translate(6px, -4px); }
+    75% { transform: translate(-4px, -6px); }
+    100% { transform: translate(8px, 2px); }
+  }
+
+  /* 红色闪烁 */
+  body.flash-red {
+    animation: flashBg 0.3s ease infinite alternate;
+  }
+
+  @keyframes flashBg {
+    from { background: #1a0000; }
+    to { background: #3a0000; }
+  }
+
+  /* 爆炸闪烁 */
+  .explode-flash {
+    position: fixed;
+    inset: 0;
+    background: #fff;
+    z-index: 400;
+    pointer-events: none;
+    animation: explodeFlash 0.5s ease-out forwards;
+  }
+
+  @keyframes explodeFlash {
+    0% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+
+  .punish-btn {
+    display: inline-block;
+    background: rgba(255,0,0,0.2);
+    color: #ff4444;
+    border: 2px solid #ff0000;
+    padding: 14px 40px;
+    border-radius: 30px;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.3s;
+    margin-top: 12px;
+  }
+
+  .punish-btn:hover {
+    background: rgba(255,0,0,0.4);
+    box-shadow: 0 0 30px rgba(255,0,0,0.6);
+    transform: scale(1.05);
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <div class="emoji">🕵️</div>
+    <h1>吴林雕 · 知错验证系统</h1>
+    <div class="subtitle">十道瓦友灵魂拷问 · 重色轻友专项检测</div>
+  </div>
+
+  <div class="progress">
+    <span>答题进度</span>
+    <div class="progress-bar"><div class="fill" id="progressFill" style="width:0%"></div></div>
+    <span id="progressText">0/10</span>
+  </div>
+
+  <form id="quizForm">
+    <!-- Questions injected by JS -->
+  </form>
+
+  <button class="btn btn-submit" id="submitBtn" onclick="submitQuiz()" disabled>
+    📝 提交答卷，接受审判
+  </button>
+</div>
+
+<!-- 爆炸闪光 -->
+<div class="explode-flash" id="explodeFlash" style="display:none;"></div>
+
+<!-- 惩罚弹窗 -->
+<div class="punish-overlay" id="punishOverlay">
+  <div class="punish-card">
+    <div class="punish-skull">💀</div>
+    <div class="punish-title">接 受 惩 罚 ！</div>
+    <div class="punish-subtitle" id="punishMsg">我才不管你答没答对 md 接受惩罚！</div>
+    <div class="countdown-box">
+      <div class="countdown-number" id="countdownNum">10</div>
+      <div class="countdown-label">手机即将爆炸 💥</div>
+    </div>
+    <div class="punish-footer">⚠️ 无法取消 · 无法逃避 · 认命吧 ⚠️</div>
+  </div>
+</div>
+
+<div class="result-overlay" id="resultOverlay">
+  <div class="result-card">
+    <div class="result-emoji" id="resultEmoji"></div>
+    <div class="result-score" id="resultScore"></div>
+    <div class="result-label" id="resultLabel"></div>
+    <div class="result-msg" id="resultMsg"></div>
+    <button class="btn btn-retry" onclick="retryQuiz()">🔄 再测一次（你敢吗）</button>
+    <div class="share-hint">截图发给林杰豪，让他也看看 👀</div>
+  </div>
+</div>
+
+<script>
+const questions = [
+  {
+    q: "你和林杰豪约好晚上八点打瓦，结果你偷偷陪女朋友甜蜜双排去了。林杰豪发消息问你人呢，你回：",
+    options: [
+      { text: "「刚洗完澡，没看手机」——其实你正给女朋友起狙", score: 0 },
+      { text: "「我在等你呢！」——先发制人，同时给女朋友发❤️", score: 0 },
+      { text: "「信号不好，我刚在重连」——女朋友在旁边偷笑", score: 0 },
+      { text: "「对不起我陪女朋友打了两把，下一把一定叫你」——诚实交代", score: 10 }
+    ]
+  },
+  {
+    q: "林杰豪发现你和女朋友双排的战绩，甜蜜情侣头像亮着，她玩奶妈你玩捷风把把MVP。你应该：",
+    options: [
+      { text: "秒换头像装死，第二天说「号被盗了，战绩不是我打的」", score: 0 },
+      { text: "立刻解释：「豪哥她非要我陪她练枪，我也没办法啊」——甩锅给女朋友", score: 0 },
+      { text: "直接承认错误：重色轻友了，请他喝奶茶谢罪", score: 10 },
+      { text: "拉他进三人队，让他看你俩互动「你看我们三个人打极速模式不也挺好吗」", score: 0 }
+    ]
+  },
+  {
+    q: "真正的兄弟情义，在无畏契约里应该怎样体现？",
+    options: [
+      { text: "有福同享，有难同当，有瓦同打，残局一起扛", score: 10 },
+      { text: "自己偷偷上分到超凡，然后嘲讽朋友还在白银", score: 0 },
+      { text: "只有缺人凑五排的时候才想起兄弟", score: 0 },
+      { text: "输了就甩锅给兄弟枪法马，赢了全是自己 Carry", score: 0 }
+    ]
+  },
+  {
+    q: "你陪女朋友打瓦的时候，林杰豪在线苦苦等待。你的内心是：",
+    options: [
+      { text: "「豪哥应该能理解吧，毕竟我有女朋友他又没有」——理直气壮", score: 0 },
+      { text: "「没事，豪哥一个人也能打死斗练枪」——自我安慰", score: 0 },
+      { text: "「我对不起豪哥！但女朋友玩奶妈真的很可爱……」——虽然内疚但毫无行动", score: 3 },
+      { text: "「下次一定叫上豪哥，三人组排打极速模式也不影响我和女朋友甜蜜」——想办法弥补", score: 10 }
+    ]
+  },
+  {
+    q: "林杰豪质问你「你最近怎么都不叫我打瓦了，是不是又跟女朋友双排？」，你的反应是：",
+    options: [
+      { text: "「啊？没有啊，我都在单排练枪」——心虚但嘴硬", score: 0 },
+      { text: "「你枪太马了，爆头率还没我女朋友高」——双重暴击", score: 0 },
+      { text: "「最近确实忙……（其实是忙着陪女朋友从青铜打到铂金）」——敷衍", score: 0 },
+      { text: "「豪哥我错了！今晚必须安排，绝对不叫女朋友，就咱兄弟炸鱼！」——真诚补救", score: 10 }
+    ]
+  },
+  {
+    q: "以下哪种行为最不可原谅？",
+    options: [
+      { text: "偷偷陪女朋友双排，把兄弟晾在靶场里", score: 0 },
+      { text: "跟女朋友开黑五杀截图发朋友圈秀恩爱，屏蔽了林杰豪", score: 0 },
+      { text: "答应兄弟的排位之夜，临时改口说「女朋友找我打极速」，当场鸽掉", score: 0 },
+      { text: "以上全部，每一条都够判死刑——重色轻友，罪加一等！", score: 10 }
+    ]
+  },
+  {
+    q: "如果林杰豪因此生气不理你了，而女朋友又拉你打瓦，你会怎么做？",
+    options: [
+      { text: "毫不犹豫陪女朋友，兄弟生气算什么，女朋友能给我发枪", score: 0 },
+      { text: "跟女朋友说「等我五分钟」，然后永远在等她选完特工", score: 0 },
+      { text: "叫上林杰豪一起三排，跟女朋友说「这是我最好的兄弟，他先锋你哨卫我决斗，完美阵容」", score: 10 },
+      { text: "假装没看到林杰豪的消息，打完 BO3 再找他", score: 0 }
+    ]
+  },
+  {
+    q: "你觉得「重色轻友」这个评价用在你身上：",
+    options: [
+      { text: "太夸张了，陪女朋友打几把极速而已不至于", score: 0 },
+      { text: "有点道理，但女朋友当然比兄弟重要啊，她能给我起狙", score: 0 },
+      { text: "我认罪！我就是重色轻友了，但我以后包叫兄弟一起！", score: 10 },
+      { text: "色和友不能兼得吗？我全都要！三个人也能开匹配", score: 5 }
+    ]
+  },
+  {
+    q: "假如时光倒流，回到那个晚上，林杰豪在等你打排位，女朋友也找你打瓦，你会：",
+    options: [
+      { text: "照旧陪女朋友，但这次一定记得在拳头客户端关战绩隐私", score: 0 },
+      { text: "开小号陪女朋友，大号装离线——完美犯罪，连爆头记录都干净", score: 0 },
+      { text: "把林杰豪和女朋友拉一个队，你决斗她奶妈他信息位，完美配合进点", score: 10 },
+      { text: "陪女朋友打完一把极速，然后火速切换找林杰豪，两边不得罪", score: 3 }
+    ]
+  },
+  {
+    q: "最后一道题：你，到底知道错了吗？你对不起的是谁？",
+    options: [
+      { text: "知道了知道了，赶紧结束吧，女朋友还在等我开匹配", score: 0 },
+      { text: "知道错了……但下次女朋友找我打瓦，我还是会去，她玩奶妈太可爱了", score: 0 },
+      { text: "我发自内心地认识到自己重色轻友的错误！对不起林杰豪，对不起兄弟情义！我吴林雕在此立誓：以后打瓦绝不为女朋友冷落兄弟，开黑一个都不能少，谁重色轻友谁枪枪被爆头！", score: 10 },
+      { text: "我不知道错没错，但我知道你俩就是嫉妒我有女朋友陪打瓦", score: 0 }
+    ]
+  }
+];
+
+let answeredCount = 0;
+const answers = new Array(10).fill(null);
+
+function renderQuiz() {
+  const form = document.getElementById('quizForm');
+  form.innerHTML = questions.map((q, i) => `
+    <div class="question-card" id="qcard-${i}">
+      <span class="question-num">第 ${i + 1} 题</span>
+      <div class="question-text">${q.q}</div>
+      <div class="options">
+        ${q.options.map((opt, j) => `
+          <label class="option" id="opt-${i}-${j}" onclick="selectOption(${i}, ${j})">
+            <div class="radio-dot"></div>
+            <span>${opt.text}</span>
+          </label>
+        `).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+function selectOption(qIndex, oIndex) {
+  // Clear previous selection
+  for (let j = 0; j < questions[qIndex].options.length; j++) {
+    document.getElementById(`opt-${qIndex}-${j}`).classList.remove('selected');
+  }
+  // Set new selection
+  document.getElementById(`opt-${qIndex}-${oIndex}`).classList.add('selected');
+
+  if (answers[qIndex] === null) answeredCount++;
+  answers[qIndex] = oIndex;
+
+  updateProgress();
+}
+
+function updateProgress() {
+  document.getElementById('progressFill').style.width = (answeredCount * 10) + '%';
+  document.getElementById('progressText').textContent = answeredCount + '/10';
+
+  const btn = document.getElementById('submitBtn');
+  btn.disabled = answeredCount < 10;
+  if (answeredCount === 10) {
+    btn.textContent = '🔥 全部答完！点击接受审判';
+  } else {
+    btn.textContent = '📝 提交答卷，接受审判（需答完10题）';
+  }
+}
+
+function submitQuiz() {
+  if (answeredCount < 10) {
+    showToast('⚠️ 还有题没答呢！别想蒙混过关！');
+    return;
+  }
+
+  const name = '吴林雕';
+  let totalScore = 0;
+  for (let i = 0; i < 10; i++) {
+    totalScore += questions[i].options[answers[i]].score;
+  }
+
+  let emoji, label, msg;
+
+  if (totalScore >= 90) {
+    emoji = '😭';
+    label = '知错度：' + totalScore + '分 · 真心悔过！';
+    msg = name + '，你通过了灵魂拷问！\n你深刻认识到了重色轻友的错误，\n对瓦友兄弟情义有着正确的理解。\n林杰豪可以考虑原谅你了。\n\n不过——说的好听没用，\n下次女朋友找你打瓦，你能顶住吗？\n今晚五排，一个都不能少！';
+  } else if (totalScore >= 60) {
+    emoji = '🤔';
+    label = '知错度：' + totalScore + '分 · 半信半疑';
+    msg = name + '，你答得还行，\n但总感觉有些回答是在"选正确答案"\n而不是"真心话"。\n\n你是不是想蒙混过关，\n然后回去继续跟女朋友甜蜜双排？\n林杰豪表示：继续观察，\n下次再鸽，排位掉到黑铁！';
+  } else if (totalScore >= 30) {
+    emoji = '😤';
+    label = '知错度：' + totalScore + '分 · 敷衍了事';
+    msg = name + '，你这态度很有问题啊！\n你是不是觉得随便选选就能过关，\n然后回去继续跟女朋友打极速模式？\n\n林杰豪看了表示很失望，\n建议你重新做一遍，\n这次请摸着良心答题——\n女朋友没在你旁边帮你选吧？';
+  } else {
+    emoji = '💀';
+    label = '知错度：' + totalScore + '分 · 毫无悔意！';
+    msg = name + '！！！\n你！完！全！没！有！悔！改！之！心！\n你心里只有女朋友，根本没有兄弟！\n你的段位已从兄弟掉到黑铁！\n\n林杰豪已把你拉黑。\n你失去了一位好兄弟。\n\n（除非你现在就带上女朋友一起，\n请林杰豪吃顿好的谢罪）';
+  }
+
+  document.getElementById('resultEmoji').textContent = emoji;
+  document.getElementById('resultScore').textContent = totalScore + '分';
+  document.getElementById('resultLabel').textContent = label;
+  document.getElementById('resultMsg').textContent = msg;
+  document.getElementById('resultOverlay').classList.add('show');
+
+  // 2秒后触发惩罚弹窗
+  setTimeout(() => triggerPunishment(name), 2000);
+}
+
+function triggerPunishment(name) {
+  document.getElementById('punishMsg').textContent =
+    '我才不管你答没答对 ' + name + '！md 接受惩罚！';
+  document.getElementById('resultOverlay').classList.remove('show');
+  document.getElementById('punishOverlay').classList.add('show');
+  document.body.classList.add('shaking', 'flash-red');
+
+  let countdown = 10;
+  document.getElementById('countdownNum').textContent = countdown;
+
+  // 播放紧迫音效感的视觉变化
+  const timer = setInterval(() => {
+    countdown--;
+    document.getElementById('countdownNum').textContent = countdown;
+
+    // 越到后面越抖
+    if (countdown <= 3) {
+      document.getElementById('countdownNum').style.color = '#ff0';
+      document.getElementById('countdownNum').style.fontSize = '140px';
+    }
+
+    if (countdown <= 0) {
+      clearInterval(timer);
+      explodePhone();
+    }
+  }, 1000);
+}
+
+function explodePhone() {
+  // 白色闪光
+  const flash = document.getElementById('explodeFlash');
+  flash.style.display = 'block';
+  flash.style.animation = 'none';
+  flash.offsetHeight; // reflow
+  flash.style.animation = 'explodeFlash 0.8s ease-out forwards';
+
+  // 停止抖动
+  document.body.classList.remove('shaking', 'flash-red');
+  document.getElementById('punishOverlay').classList.remove('show');
+
+  // 爆炸后的消息
+  setTimeout(() => {
+    flash.style.display = 'none';
+    document.body.style.background = '#000';
+    const name = '吴林雕';
+    showBoomMessage(name);
+  }, 800);
+}
+
+function showBoomMessage(name) {
+  const overlay = document.createElement('div');
+  overlay.style.cssText = `
+    position: fixed; inset: 0; z-index: 500;
+    display: flex; justify-content: center; align-items: center;
+    background: #000; flex-direction: column; gap: 20px;
+  `;
+  overlay.innerHTML = `
+    <div style="font-size:120px;animation: bounce 0.5s ease infinite;">📱💥</div>
+    <div style="color:#ff4444;font-size:32px;font-weight:900;text-align:center;">
+      ${name} 的手机已爆炸！
+    </div>
+    <div style="color:#aaa;font-size:16px;text-align:center;line-height:2;">
+      这就是重色轻友的下场<br>
+      下次还敢偷偷陪女朋友打瓦不叫我们吗？<br><br>
+      <span style="color:#666;">（其实什么都没有发生，但你吓到了吗 😈<br>快去找林杰豪道歉，今晚极速模式等你！）</span>
+    </div>
+    <button onclick="location.reload()" style="
+      background: #ff0000; color: #fff; border: none;
+      padding: 16px 48px; border-radius: 30px; font-size: 18px;
+      font-weight: bold; cursor: pointer; font-family: inherit;
+      margin-top: 16px;
+    ">🔄 重新做人</button>
+  `;
+  document.body.appendChild(overlay);
+}
+
+function retryQuiz() {
+  document.getElementById('resultOverlay').classList.remove('show');
+  answeredCount = 0;
+  answers.fill(null);
+  updateProgress();
+  renderQuiz();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function showToast(msg) {
+  const toast = document.createElement('div');
+  toast.className = 'warning-toast';
+  toast.textContent = msg;
+  document.body.appendChild(toast);
+  setTimeout(() => toast.remove(), 2500);
+}
+
+// Init
+renderQuiz();
+</script>
+
+</body>
+</html>
